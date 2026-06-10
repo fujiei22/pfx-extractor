@@ -109,6 +109,14 @@ foreach ($c in $collection) {
     if (-not $seen.ContainsKey($c.Thumbprint)) { $seen[$c.Thumbprint] = $true; $certs += $c }
 }
 
+# PFX 解得開但裡面一張憑證都沒有：極少見（通常是只裝金鑰、沒裝憑證的畸形包）
+# 先攔下來給友善訊息，否則後面取 leaf 會 null 參考、丟難懂的錯。
+if ($certs.Count -eq 0) {
+    Write-Host "`n❌ 這顆 PFX 解得開，但裡面沒有任何憑證，無法產出 .crt／.key／.ca。" -ForegroundColor Red
+    Write-Host '    請向發證機構確認 PFX 內容，或重新匯出一份完整的憑證包。' -ForegroundColor Yellow
+    exit 1
+}
+
 # ── 3. 分類：leaf（網站憑證）vs CA／中繼 ─────────────────────
 # leaf 優先認「帶私鑰的那張」；萬一都沒帶，退而認「不是任何其他憑證簽發者」的那張
 $leaf = $certs | Where-Object { $_.HasPrivateKey } | Select-Object -First 1
