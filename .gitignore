@@ -1,0 +1,14 @@
+# ── 憑證／金鑰類（此工具的輸入與輸出）一律不入版控 ──
+# .key 是未加密私鑰、.pfx 內含私鑰，外洩等同網站金鑰外洩
+*.pfx
+*.p12
+*.key
+*.crt
+*.ca
+*.pem
+*.csr
+*.der
+*.srl
+
+# ── 測試產物（fixture 可用 openssl 重新產生，不入版控）──
+tests/fixtures/
